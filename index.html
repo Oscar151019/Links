@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Accesos - LINKS</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --card: #111827;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .hero {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 20px;
+      min-height: 190px;
+      display: flex;
+      align-items: flex-end;
+    }
+    .hero img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.45;
+    }
+    .hero-overlay {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      padding: 24px;
+      background: linear-gradient(180deg, rgba(15,23,42,0.15) 0%, rgba(15,23,42,0.92) 100%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .hero h1 { margin: 0; font-size: 1.65rem; }
+    .hero p { margin: 4px 0 0; color: var(--muted); font-size: 0.95rem; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .search {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .btn-refresh {
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .areas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .area-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .area-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .area-title {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+    .area-count {
+      font-size: 0.78rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .link-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .link-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-decoration: none;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: 0.15s ease;
+    }
+    .link-btn:hover {
+      border-color: var(--accent);
+      transform: translateX(2px);
+    }
+    .empty, .error {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .error { color: #fca5a5; border-color: #7f1d1d; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <img
+        id="heroImg"
+        src="./banner.jpg"
+        alt="Imagen principal del portal"
+        onerror="this.src='https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=60';"
+      />
+      <div class="hero-overlay">
+        <div>
+          <h1 id="tituloPortal">Portal de Accesos</h1>
+          <p id="subtituloPortal">Selecciona una pestaña para ver sus áreas y enlaces</p>
+        </div>
+      </div>
+    </section>
+
+    <nav id="tabs" class="tabs"></nav>
+
+    <div class="toolbar">
+      <input id="buscador" class="search" type="search" placeholder="Buscar enlace o área..." oninput="renderAreas()" />
+      <button class="btn-refresh" onclick="cargarPortal(true)">Actualizar</button>
+    </div>
+
+    <main id="contenido">
+      <div class="empty">Cargando enlaces desde Google Sheets...</div>
+    </main>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxehPp7hp-zOZEuk-HykX2UZgP41nXEYWDm5YUO9SYaH4PfsGMJGRBIUUTB-F7XaZgX/exec';
+
+    let estado = {
+      pestanas: [],
+      activa: '',
+      areas: []
+    };
+
+    async function cargarPortal(mantenerActiva = false) {
+      const cont = document.getElementById('contenido');
+      cont.innerHTML = '<div class="empty">Cargando enlaces desde Google Sheets...</div>';
+
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=portal`, { cache: 'no-store' });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Error al leer el portal.');
+
+        estado.pestanas = data.pestanas || [];
+        document.getElementById('tituloPortal').textContent = data.titulo || 'Portal de Accesos';
+
+        renderTabs();
+
+        const objetivo = mantenerActiva && estado.activa
+          ? estado.activa
+          : (data.inicial && data.inicial.pestana) || (estado.pestanas[0] && estado.pestanas[0].nombre) || '';
+
+        if (objetivo) {
+          await seleccionarPestana(objetivo);
+        } else {
+          cont.innerHTML = '<div class="empty">No hay pestañas configuradas en Datos.</div>';
+        }
+      } catch (err) {
+        cont.innerHTML = `<div class="error">No se pudo cargar el portal: ${err.message}</div>`;
+      }
+    }
+
+    function renderTabs() {
+      const nav = document.getElementById('tabs');
+      nav.innerHTML = '';
+
+      estado.pestanas.forEach(p => {
+        const btn = document.createElement('button');
+        btn.className = 'tab-btn' + (p.nombre === estado.activa ? ' active' : '');
+        btn.textContent = p.nombre;
+        btn.onclick = () => seleccionarPestana(p.nombre);
+        nav.appendChild(btn);
+      });
+    }
+
+    async function seleccionarPestana(nombre) {
+      estado.activa = nombre;
+      renderTabs();
+      document.getElementById('subtituloPortal').textContent = `Pestaña activa: ${nombre}`;
+
+      const cont = document.getElementById('contenido');
+      cont.innerHTML = '<div class="empty">Cargando áreas de ' + nombre + '...</div>';
+
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=tab&name=${encodeURIComponent(nombre)}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Error al cargar pestaña.');
+
+        estado.areas = data.areas || [];
+        if (data.vacia) {
+          cont.innerHTML = `<div class="empty">${data.mensaje || 'Sin enlaces disponibles.'}</div>`;
+          return;
+        }
+        renderAreas();
+      } catch (err) {
+        cont.innerHTML = `<div class="error">Error al cargar "${nombre}": ${err.message}</div>`;
+      }
+    }
+
+    function renderAreas() {
+      const q = document.getElementById('buscador').value.trim().toLowerCase();
+      const cont = document.getElementById('contenido');
+
+      const filtradas = estado.areas
+        .map(grupo => {
+          const coincideArea = grupo.area.toLowerCase().includes(q);
+          const links = q && !coincideArea
+            ? grupo.links.filter(l => l.nombre.toLowerCase().includes(q))
+            : grupo.links;
+          return { ...grupo, links };
+        })
+        .filter(grupo => grupo.links.length > 0);
+
+      if (filtradas.length === 0) {
+        cont.innerHTML = '<div class="empty">No se encontraron enlaces con ese filtro.</div>';
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'areas-grid';
+
+      filtradas.forEach(grupo => {
+        const card = document.createElement('section');
+        card.className = 'area-card';
+
+        const header = document.createElement('div');
+        header.className = 'area-header';
+        header.innerHTML = `
+          <h2 class="area-title">${escaparHtml(grupo.area)}</h2>
+          <span class="area-count">${grupo.links.length}</span>
+        `;
+
+        const list = document.createElement('div');
+        list.className = 'link-list';
+
+        grupo.links.forEach(link => {
+          const a = document.createElement('a');
+          a.className = 'link-btn';
+          a.href = link.url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.innerHTML = `<span>${escaparHtml(link.nombre)}</span><span>↗</span>`;
+          list.appendChild(a);
+        });
+
+        card.appendChild(header);
+        card.appendChild(list);
+        grid.appendChild(card);
+      });
+
+      cont.innerHTML = '';
+      cont.appendChild(grid);
+    }
+
+    function escaparHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    cargarPortal();
+  </script>
+</body>
+</html>
